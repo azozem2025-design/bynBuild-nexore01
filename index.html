@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="NEXORA (نيكسورا) demo of an Arabic e-school platform for Algerian teachers. Shows a home page, a mock login, and owner, teacher and student dashboards where school requests can be accepted or rejected. Mobile-friendly, right-to-left.">
+<title>نيكسورا – مدرستك الإلكترونية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
+<style>
+:root{--navy:#0b2545;--blue:#1d4e89;--turq:#14a3a0;--bg:#f4f9fb;--surface:#fff;--text:#0f2238;--muted:#5a6b7d;--border:#d8e3ec;--danger:#b42318;--ok:#117a47;--r:12px;color-scheme:light}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+h1,h2,h3{margin:0 0 .5rem;color:var(--navy);line-height:1.3}
+p{margin:0 0 .75rem}
+.btn{font:inherit;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.5rem 1.1rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;background:transparent;color:var(--blue);transition:background .15s}
+.btn:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--turq));color:#fff;box-shadow:0 4px 12px rgba(29,78,137,.25)}
+.btn-primary:hover{background:var(--navy)}
+.btn-outline{border-color:var(--blue)}
+.btn-outline:hover{background:#e8f2fa}
+.btn-ghost:hover{background:#e8f2fa}
+.btn-block{width:100%;margin-bottom:.6rem}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1.25rem;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap;box-shadow:0 1px 6px rgba(11,37,69,.05)}
+.brand{font-weight:700;font-size:1.3rem;color:var(--navy);letter-spacing:.3px}
+.user-area{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.user-area small{color:var(--muted)}
+.wrap{max-width:960px;margin:0 auto;padding:1.25rem}
+.hero{max-width:760px;margin:0 auto;padding:2.5rem 1.25rem 1.5rem}
+.hero h1{font-size:2rem}
+.hero p{font-size:1.1rem;color:var(--muted)}
+.features{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));max-width:960px;margin:0 auto;padding:1rem 1.25rem}
+.feature{background:var(--surface);border:1px solid var(--border);border-inline-start:4px solid var(--turq);border-radius:var(--r);padding:1.1rem 1.2rem}
+.note{text-align:center;color:var(--muted);padding:1.5rem}
+.login-wrap{max-width:420px;margin:0 auto;padding:1.5rem 1rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:1rem;box-shadow:0 2px 10px rgba(11,37,69,.06)}
+.form label{display:block;margin:.75rem 0 .3rem;font-weight:500}
+.form input{font:inherit;width:100%;min-height:44px;padding:.5rem .75rem;border:1px solid var(--border);border-radius:8px;background:#fff}
+.form input:focus{outline:2px solid var(--turq);border-color:transparent}
+.form button[type=submit]{margin-top:1rem}
+.err{color:var(--danger);margin:.5rem 0 0}
+.demo{margin-top:1.25rem;padding-top:1rem;border-top:1px dashed var(--border)}
+.muted{color:var(--muted)}
+.page-title{font-size:1.6rem;margin-bottom:1rem}
+.stats{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:1rem}
+.stat{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--turq);border-radius:var(--r);padding:1rem;box-shadow:0 2px 10px rgba(11,37,69,.06)}
+.stat span{display:block;color:var(--muted);font-size:.95rem}
+.stat strong{font-size:1.7rem;color:var(--blue)}
+.list{list-style:none;padding:0;margin:0}
+.item{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.9rem 0;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:none}
+.item-info{display:flex;flex-direction:column}
+.item-info span{color:var(--muted)}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.st{font-weight:500;margin-top:.25rem}
+.st-pending{color:var(--blue)}
+.st-accepted{color:var(--ok)}
+.st-rejected{color:var(--danger)}
+.pkgs{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.pkg{border:1px solid var(--border);border-radius:var(--r);padding:1rem;background:#fbfdfe}
+.pkg h3{color:var(--turq)}
+.empty{color:var(--muted)}
+@media (max-width:600px){.hero h1{font-size:1.6rem}.user-area{width:100%;justify-content:space-between}.wrap{padding:.9rem}.item{flex-direction:column;align-items:stretch}.actions .btn{flex:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// مفتاح publishable آمن للواجهة. حماية البيانات تتم في قاعدة Supabase عبر RLS.
+const sb = window.supabase.createClient('https://nwgttyrkcmzftgjxfyto.supabase.co', 'sb_publishable_8BeIbrnwVjYErERwgbh1KA_dnuXOOD_');
+// دخول تجريبي للأستاذ والطالب فقط. المالك يدخل بحساب Google حصراً.
+const accounts = {
+  teacher: { name: 'الأستاذ يوسف بن علي', email: 'teacher@nexora.test', password: 'demo1234', role: 'teacher' },
+  student: { name: 'ياسمين مرابط', email: 'student@nexora.test', password: 'demo1234', role: 'student' }
+};
+
+const state = {
+  view: 'login',
+  user: null,
+  loginError: '',
+  requestError: '',
+  requestSent: false,
+  studentError: '',
+  lastEmail: '',
+  requests: [
+    { id: 'r1', teacher: 'سارة حمودي', school: 'مدرسة سارة للرياضيات', specialty: 'رياضيات', plan: 'شهرية - أساسية', status: 'pending' },
+    { id: 'r2', teacher: 'كريم لعروسي', school: 'مدرسة الفيزياء بالعاصمة', specialty: 'فيزياء', plan: 'سنوية - متقدمة', status: 'pending' }
+  ],
+  platform: { teachers: 12, schools: 9, students: 214 },
+  packages: [
+    { name: 'أساسية', monthly: 2000, yearly: 20000, limit: 100 },
+    { name: 'متقدمة', monthly: 3000, yearly: 40000, limit: 200 }
+  ],
+  school: { name: 'أكاديمية يوسف للفيزياء', desc: 'دروس مباشرة وملفات ومراجعات للبكالوريا في الفيزياء.', plan: 'شهرية - أساسية', limit: 100, roomsMax: 3, roomsUsed: 0 },
+  students: [
+    { name: 'ياسمين مرابط', joined: 'منذ أسبوعين' },
+    { name: 'أمين براهمي', joined: 'منذ أسبوع' },
+    { name: 'نادية قاسمي', joined: 'أمس' }
+  ],
+  subjects: [
+    { subject: 'فيزياء - الثانية بكالوريا', school: 'أكاديمية يوسف للفيزياء', teacher: 'الأستاذ يوسف بن علي', next: 'الثلاثاء 18:00' }
+  ]
+};
+
+const statusLabel = { pending: 'بانتظار القرار', accepted: 'مقبول، بانتظار التحقق من الدفع', rejected: 'مرفوض', active: 'مفعّلة' };
+const roleLabel = { owner: 'مالك المنصة', teacher: 'أستاذ', student: 'طالب' };
+
+function dashFor(role) { return role; }
+
+function go(view) {
+  const needsRole = ['owner', 'teacher', 'student'];
+  if (needsRole.includes(view)) {
+    if (!state.user) view = 'login';
+    else if (state.user.role !== view) view = state.user.role;
+  }
+  state.loginNotice = '';
+  if (view === 'request' && !state.user) {
+    try { localStorage.setItem('nexora_next', 'request'); } catch (e) {}
+    state.loginNotice = 'سجّل الدخول أولاً، ثم سنعيدك إلى نموذج طلب إنشاء المدرسة.';
+    view = 'login';
+  }
+  state.view = view;
+  state.loginError = '';
+  state.requestSent = false;
+  state.studentError = '';
+  render();
+  window.scrollTo(0, 0);
+}
+
+function shell(title, body) {
+  return `
+  <header class="topbar">
+    <span class="brand">نيكسورا</span>
+    <div class="user-area">
+      <span>${state.user.name} <small>(${roleLabel[state.user.role]})</small></span>
+      <button class="btn btn-ghost" data-act="logout">تسجيل الخروج</button>
+    </div>
+  </header>
+  <main class="wrap"><h1 class="page-title">${title}</h1>${state.profileError ? `<p class="err" role="alert">${state.profileError}</p>` : ''}${body}</main>`;
+}
+
+function viewHome() {
+  const action = state.user
+    ? `<a class="btn btn-primary" data-go="${dashFor(state.user.role)}">الذهاب إلى لوحتي</a>`
+    : `<a class="btn btn-primary" data-go="login">الدخول إلى المنصة</a>`;
+  return `
+  <header class="topbar"><span class="brand">نيكسورا</span>${state.user ? `<a class="btn btn-primary" data-go="${dashFor(state.user.role)}">لوحتي</a>` : `<a class="btn btn-primary" data-go="login">تسجيل الدخول</a>`}</header>
+  <section class="hero">
+    <h1>مدرستك الإلكترونية، برابط خاص وصفحة خاصة</h1>
+    <p>نيكسورا تتيح للأساتذة في الجزائر إنشاء مدرسة إلكترونية مستقلة، فيها طلابها ودروسها واختباراتها وقاعاتها المباشرة.</p>
+    <div>${action} <a class="btn btn-outline" data-go="request">طلب إنشاء مدرسة</a></div>
+  </section>
+  <section class="features">
+    <article class="feature"><h2>دروس وملفات منظمة</h2><p>فيديوهات وملفات PDF مرتبة حسب المادة والوحدة.</p></article>
+    <article class="feature"><h2>قاعات مباشرة</h2><p>حصص مباشرة بالصوت والصورة، والسبورة في المركز.</p></article>
+    <article class="feature"><h2>اختبارات وعلامات</h2><p>اختبارات يرسلها الأستاذ، وتصحيح يدوي ونتائج تُنشر للطلاب.</p></article>
+  </section>
+  <p class="note">المدرسة تُفعّل بعد موافقة المالك والتحقق من الدفع.</p>`;
+}
+
+function viewLogin() {
+  return `
+  <header class="topbar"><a class="brand" data-go="home">نيكسورا</a></header>
+  <div class="login-wrap">
+    <div class="card">
+      <h1>تسجيل الدخول</h1>
+      ${state.loginNotice ? `<p class="err" role="alert">${state.loginNotice}</p>` : ''}
+      <button class="btn btn-primary btn-block" data-act="google">تسجيل الدخول بحساب Google</button>
+      <p class="muted">أو بالبريد وكلمة المرور للتجربة:</p>
+      <form class="form" id="login-form">
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" name="email" type="email" autocomplete="email" value="${state.lastEmail}" placeholder="name@example.com">
+        <label for="password">كلمة المرور</label>
+        <input id="password" name="password" type="password" autocomplete="current-password">
+        ${state.loginError ? `<p class="err" role="alert">${state.loginError}</p>` : ''}
+        <button class="btn btn-primary btn-block" type="submit">دخول</button>
+      </form>
+      <div class="demo">
+        <p class="muted">للتجربة فقط: بيانات وهمية داخل الصفحة</p>
+        <button class="btn btn-outline btn-block" data-demo="teacher">دخول تجريبي كأستاذ</button>
+        <button class="btn btn-outline btn-block" data-demo="student">دخول تجريبي كطالب</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function viewOwner() {
+  const pending = state.requests.filter(r => r.status === 'pending').length;
+  const reqs = state.requests.map(r => `
+    <li class="item">
+      <div class="item-info">
+        <strong>${r.school}</strong>
+        <span>${r.teacher} · ${r.specialty} · ${r.plan}</span>
+        <small class="st st-${r.status}">${statusLabel[r.status]}</small>
+      </div>
+      ${r.status === 'accepted' ? `<div class="actions"><button class="btn btn-primary" data-act="activate" data-id="${r.id}">تأكيد الدفع وتفعيل المدرسة</button></div>` : ''}
+      ${r.status === 'pending' ? `<div class="actions">
+        <button class="btn btn-primary" data-act="accept" data-id="${r.id}">قبول الطلب</button>
+        <button class="btn btn-outline" data-act="reject" data-id="${r.id}">رفض الطلب</button>
+      </div>` : ''}
+    </li>`).join('');
+  const pkgs = state.packages.map(p => `
+    <div class="pkg"><h3>${p.name}</h3><p>شهري: ${p.monthly} دج</p><p>سنوي: تواصل معي للاتفاق على السعر، وللحصول على خصومات</p><p>حد الطلاب: ${p.limit}</p></div>`).join('');
+  return shell('لوحة المالك', `
+    <section class="stats">
+      <div class="stat"><span>الأساتذة</span><strong>${state.platform.teachers}</strong></div>
+      <div class="stat"><span>المدارس</span><strong>${state.platform.schools}</strong></div>
+      <div class="stat"><span>الطلاب</span><strong>${state.platform.students}</strong></div>
+      <div class="stat"><span>طلبات جديدة</span><strong>${pending}</strong></div>
+    </section>
+    <section class="card">
+      <h2>طلبات إنشاء المدارس</h2>
+      <p class="muted">قبول الطلب لا يفعّل المدرسة مباشرة. يبقى التفعيل بعد التحقق من الدفع.</p>
+      <ul class="list">${reqs}</ul>
+      ${pending === 0 ? '<p class="empty">لا توجد طلبات بانتظار القرار.</p>' : ''}
+    </section>
+    <section class="card">
+      <h2>الباقات</h2>
+      <p class="muted">الأسعار تجريبية. تعديلها سيُضاف في مرحلة لاحقة.</p>
+      <div class="pkgs">${pkgs}</div>
+    </section>`);
+}
+
+function viewTeacher() {
+  const s = state.school;
+  const list = state.students.map((x, i) => `
+    <li class="item"><div class="item-info"><strong>${x.name}</strong><small class="muted">انضم ${x.joined}</small></div><button class="btn btn-outline" data-act="remove-student" data-idx="${i}">حذف الطالب</button></li>`).join('');
+  return shell('لوحة الأستاذ', `
+    <section class="card">
+      <h2>${s.name}</h2>
+      <p>${s.desc}</p>
+      <small class="muted">الباقة: ${s.plan}</small>
+    </section>
+    <section class="stats">
+      <div class="stat"><span>الطلاب</span><strong>${state.students.length} من ${s.limit}</strong></div>
+      <div class="stat"><span>القاعات المباشرة</span><strong>${s.roomsUsed} من ${s.roomsMax}</strong><small class="muted">قاعة واحدة فقط تعمل في الوقت نفسه</small></div>
+    </section>
+    <section class="card">
+      <h2>الطلاب</h2>
+      <form class="form" id="add-student-form">
+        <label for="sname">اسم الطالب</label>
+        <input id="sname" name="sname" placeholder="الاسم الكامل">
+        ${state.studentError ? `<p class="err" role="alert">${state.studentError}</p>` : ''}
+        <button class="btn btn-primary" type="submit">إضافة طالب</button>
+      </form>
+      <ul class="list">${list}</ul>
+    </section>`);
+}
+
+function viewStudent() {
+  const list = state.subjects.map(s => `
+    <li class="item"><div class="item-info"><strong>${s.subject}</strong><span>${s.school}</span><small class="muted">${s.teacher} · الحصة القادمة: ${s.next}</small></div></li>`).join('');
+  return shell('لوحة الطالب', `
+    <section class="card">
+      <h2>موادي</h2>
+      <ul class="list">${list}</ul>
+    </section>
+    <section class="card">
+      <h2>طلب إنشاء مدرسة</h2>
+      <p class="muted">هل تريد أن تصبح أستاذاً وتنشئ مدرستك الإلكترونية؟ أرسل الطلب وستراجعه الإدارة.</p>
+      <a class="btn btn-primary" data-go="request">طلب إنشاء مدرسة</a>
+    </section>`);
+}
+
+function viewRequest() {
+  const options = state.packages.map(p => `<option value="شهرية - ${p.name}">${p.name} (${p.monthly} دج شهرياً)</option>`).join('');
+  const body = state.requestSent
+    ? `<section class="card"><h2>تم إرسال طلبك</h2><p>ستراجع المنصة طلبك، وتُفعّل المدرسة بعد التحقق من الدفع.</p></section>`
+    : `<section class="card"><form class="form" id="request-form">
+        <label for="fname">الاسم الكامل</label><input id="fname" name="fname">
+        <label for="femail">البريد الإلكتروني</label><input id="femail" name="femail" type="email">
+        <label for="fphone">رقم الهاتف</label><input id="fphone" name="fphone" type="tel">
+        <label for="fspec">التخصص</label><input id="fspec" name="fspec">
+        <label for="fschool">اسم المدرسة</label><input id="fschool" name="fschool">
+        <label for="fdesc">وصف المدرسة</label><input id="fdesc" name="fdesc">
+        <label for="fplan">الباقة المطلوبة</label><select id="fplan" name="fplan" style="width:100%;min-height:44px;font:inherit;padding:.5rem;border:1px solid var(--border);border-radius:8px">${options}</select>
+        ${state.requestError ? `<p class="err" role="alert">${state.requestError}</p>` : ''}
+        <button class="btn btn-primary btn-block" type="submit">إرسال الطلب</button>
+      </form></section>`;
+  return `<header class="topbar"><a class="brand" data-go="home">نيكسورا</a></header>
+  <div class="login-wrap"><h1 class="page-title">طلب إنشاء مدرسة</h1>${body}
+  <p><a class="btn btn-ghost" data-go="home">العودة إلى الصفحة الرئيسية</a></p></div>`;
+}
+
+const views = {
+  home: viewHome,
+  login: viewLogin,
+  owner: viewOwner,
+  teacher: viewTeacher,
+  student: viewStudent,
+  request: viewRequest
+};
+
+function render() {
+  document.getElementById('app').innerHTML = views[state.view]();
+}
+
+document.getElementById('app').addEventListener('click', (e) => {
+  const el = e.target.closest('[data-go],[data-act],[data-demo]');
+  if (!el) return;
+  if (el.dataset.go) return go(el.dataset.go);
+  if (el.dataset.demo) {
+    state.user = accounts[el.dataset.demo];
+    return go(state.user.role);
+  }
+  const act = el.dataset.act;
+  if (act === 'google') {
+    sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href.split('#')[0] } });
+    return;
+  }
+  if (act === 'logout') { sb.auth.signOut(); state.user = null; return go('login'); }
+  if (act === 'activate') return setRequestStatus(el.dataset.id, 'active');
+  if (act === 'remove-student') {
+    state.students.splice(Number(el.dataset.idx), 1);
+    return render();
+  }
+  if (act === 'accept' || act === 'reject') return setRequestStatus(el.dataset.id, act === 'accept' ? 'accepted' : 'rejected');
+});
+
+document.getElementById('app').addEventListener('submit', async (e) => {
+  if (e.target.id === 'request-form') {
+    e.preventDefault();
+    const get = k => e.target.querySelector(`[name="${k}"]`).value.trim();
+    const required = ['fname', 'femail', 'fphone', 'fspec', 'fschool', 'fdesc'];
+    if (required.some(k => !get(k))) {
+      state.requestError = 'املأ جميع الحقول.';
+      return render();
+    }
+    if (!state.user) {
+      state.requestError = 'سجّل الدخول أولاً لإرسال الطلب.';
+      return render();
+    }
+    const { error } = await sb.from('school_requests').insert({ user_id: state.user.id, teacher_name: get('fname'), email: get('femail'), phone: get('fphone'), specialty: get('fspec'), school_name: get('fschool'), description: get('fdesc'), plan: get('fplan') });
+    if (error) {
+      state.requestError = 'تعذّر إرسال الطلب: ' + error.message;
+      return render();
+    }
+    state.requestError = '';
+    state.requestSent = true;
+    return render();
+  }
+  if (e.target.id === 'add-student-form') {
+    e.preventDefault();
+    const name = e.target.querySelector('[name="sname"]').value.trim();
+    if (!name) {
+      state.studentError = 'اكتب اسم الطالب.';
+      return render();
+    }
+    if (state.students.length >= state.school.limit) {
+      state.studentError = 'وصلت إلى حد الطلاب في باقتك.';
+      return render();
+    }
+    state.students.push({ name, joined: 'الآن' });
+    state.studentError = '';
+    return render();
+  }
+  if (e.target.id !== 'login-form') return;
+  e.preventDefault();
+  const email = e.target.email.value.trim().toLowerCase();
+  const password = e.target.password.value;
+  state.lastEmail = email;
+  if (!email || !password) {
+    state.loginError = 'أدخل البريد الإلكتروني وكلمة المرور.';
+    return render();
+  }
+  const acc = Object.values(accounts).find(a => a.email === email && a.password === password);
+  if (!acc) {
+    state.loginError = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+    return render();
+  }
+  state.user = acc;
+  go(acc.role);
+});
+
+async function loadRequests() {
+  const { data, error } = await sb.from('school_requests').select('*').order('created_at', { ascending: false });
+  if (error) {
+    state.profileError = 'تعذّر قراءة الطلبات: ' + error.message;
+    state.requests = [];
+    return;
+  }
+  state.requests = (data || []).map(r => ({ id: r.id, teacher: r.teacher_name, email: r.email, phone: r.phone, school: r.school_name, specialty: r.specialty, desc: r.description, plan: r.plan, status: r.status }));
+}
+
+async function setRequestStatus(id, status) {
+  const { error } = await sb.from('school_requests').update({ status: status }).eq('id', Number(id));
+  if (error) {
+    state.profileError = 'تعذّر تحديث الطلب: ' + error.message;
+  }
+  await loadRequests();
+  render();
+}
+
+async function loadUser(session) {
+  const u = session.user;
+  const { data, error } = await sb.from('profiles').select('full_name, role').eq('id', u.id).single();
+  state.profileError = error ? 'تعذّر قراءة الدور من قاعدة البيانات: ' + error.message : (data ? '' : 'لا يوجد سجل لهذا الحساب في جدول profiles');
+  state.user = {
+    name: (data && data.full_name) || (u.user_metadata && u.user_metadata.full_name) || u.email,
+    id: u.id,
+    email: u.email,
+    role: (data && data.role) || 'student'
+  };
+  await loadRequests();
+}
+
+sb.auth.onAuthStateChange(async (_event, session) => {
+  if (session) {
+    await loadUser(session);
+    if (state.view === 'login' || state.view === 'home') {
+      let next = state.user.role;
+      try {
+        if (localStorage.getItem('nexora_next') === 'request' && next === 'student') next = 'request';
+        localStorage.removeItem('nexora_next');
+      } catch (e) {}
+      return go(next);
+    }
+    render();
+  } else {
+    state.user = null;
+  }
+});
+
+(async () => {
+  const { data } = await sb.auth.getSession();
+  if (data.session) {
+    await loadUser(data.session);
+    state.view = state.user.role;
+    try {
+      if (localStorage.getItem('nexora_next') === 'request' && state.user.role === 'student') state.view = 'request';
+      localStorage.removeItem('nexora_next');
+    } catch (e) {}
+  }
+  render();
+})();
+</script>
+</body>
+</html>
